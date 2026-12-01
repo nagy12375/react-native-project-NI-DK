@@ -1,9 +1,9 @@
-import { StyleSheet, View, TextInput, Text, ScrollView, useWindowDimensions } from 'react-native';
+import { StyleSheet, View, TextInput, Text, FlatList, useWindowDimensions } from 'react-native';
 import { SafeAreaView,SafeAreaProvider } from 'react-native-safe-area-context';
 import { tavolsag, szinek } from './theme.js';
 import Gomb from './components/Gomb.js';
 import Bejegyzes from './components/Bejegyzes.js';
-import { useState } from 'react';
+import { useState,useMemo } from 'react';
 import useBejegyzes from './hooks/useBejegyzesek.js';
 
 export default function App() {
@@ -13,7 +13,16 @@ export default function App() {
   const [cim, setCim] = useState('');
   const [hely, setHely] = useState('');
   const [hibas, setHibas] = useState(false);
-
+  const [kereso,setKereso] = useState('');
+  const [csakKedvenc, setCsakKedvenc] = useState(false);
+  const szurtBejegyzes = useMemo(()=>{
+    return utinaplo
+    .filter((item) => !csakKedvenc || item.kedvenc )
+    .filter((b) => 
+      b.cim.toLowerCase().includes(kereso.toLowerCase())
+    )
+    .sort((a,b)=> a.cim.localeCompare(b.cim, 'hu'));
+  },[utinaplo,kereso,csakKedvenc])
 
   function hozzaadas() {
     if (cim === '' || hely === '') {
@@ -65,20 +74,21 @@ export default function App() {
             />
           </View>
 
-          <ScrollView style={{width:'100%'}} 
-          contentContainerStyle={[styles.listatartalom,ketoszlop && styles.ketoszlopkontener]}>
-          {utinaplo.map((elem, index) => (
+          <FlatList style={styles.lista} 
+          data={szurtBejegyzes}
+          keyExtractor={(item)=> item.id}
+          renderItem={({item})=>(
             <Bejegyzes 
-              key={index}
-              cim={elem.cim}
-              hely={elem.hely}
-              kedvenc={elem.kedvenc}
+              cim={item.cim}
+              hely={item.hely}
+              kedvenc={item.kedvenc}
               kep
-              onKedvenc={() => kedvencValtas(index)}
+              onKedvenc={() => kedvencValtas(item.id)}
               style= {ketoszlop ? styles.ketoszlop : styles.egyoszlop}
             ></Bejegyzes>
-          ))}
-          </ScrollView>
+          
+          )}>
+          </FlatList>
         </>
       )}
       
@@ -93,6 +103,11 @@ const styles = StyleSheet.create({
     backgroundColor: szinek.feher,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  lista:{
+    flex:1,
+    width:'95%'
+
   },
   statisztika: {
     flexDirection: 'row',
