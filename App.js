@@ -8,7 +8,7 @@ import useBejegyzes from './hooks/useBejegyzesek.js';
 
 export default function App() {
   const {width} = useWindowDimensions();
-  const ketoszlop = width >= 600;
+  const oszlopok = width >= 600 ? 2:1;
   const { utinaplo, betolt, ujBejegyzes, kedvencValtas } = useBejegyzes();
   const [cim, setCim] = useState('');
   const [hely, setHely] = useState('');
@@ -34,7 +34,10 @@ export default function App() {
     ujBejegyzes(cim, hely);
     setCim('');
     setHely('');
-  }
+  };
+
+  const kedvencek = utinaplo.filter((elem) => elem.kedvenc).length;
+
 
   return (
     <SafeAreaProvider>
@@ -43,15 +46,6 @@ export default function App() {
         <Text>Betöltés...</Text>
       ) : (
         <>
-          <Text>{ketoszlop ? 'true' : 'false' }</Text>
-          <View style={styles.statisztika}>
-            <View style={styles.statdoboz}>
-              <Text>összes bejegyzés: {utinaplo.length}</Text>
-            </View>
-            <View style={styles.statdoboz}>
-              <Text>Kedvencek száma: {utinaplo.filter((elem) => elem.kedvenc).length}</Text>
-            </View>
-          </View>
           <View style={styles.keresoresz}>
             <View style={styles.keresomezo}>
               <TextInput
@@ -73,10 +67,35 @@ export default function App() {
               onChangeText={setHely}
             />
           </View>
-
-          <FlatList style={styles.lista} 
+          <FlatList style={styles.lista} contentContainerStyle={styles.belsolista}
+          ListHeaderComponent={
+            
+            <View style={styles.statisztika}>
+            <View style={styles.statdoboz}>
+              <Text>összes bejegyzés: {utinaplo.length}</Text>
+            </View>
+            <View style={styles.statdoboz}>
+              <Text>Kedvencek száma: {kedvencek}</Text>
+            </View>
+          </View>
+          
+          }
+          ListFooterComponent={
+           <View style={styles.lablec}>
+            <Text>Megjelenítettek száma:  {szurtBejegyzes.length}</Text>
+           </View>
+          }
+          ItemSeparatorComponent={()=><View style={styles.elvalaszto}></View>}
+          ListEmptyComponent={
+             <View>
+              <Text>{utinaplo.length === 0 ? 'Meg nincs egy bejegyzés sem' : 'Nincs találat'}  </Text>
+             </View>
+          }
           data={szurtBejegyzes}
           keyExtractor={(item)=> item.id}
+          numColumns={oszlopok}
+          columnWrapperStyle={oszlopok > 1 ? styles.oszlopsor : null }
+          key={oszlopok}
           renderItem={({item})=>(
             <Bejegyzes 
               cim={item.cim}
@@ -84,14 +103,12 @@ export default function App() {
               kedvenc={item.kedvenc}
               kep
               onKedvenc={() => kedvencValtas(item.id)}
-              style= {ketoszlop ? styles.ketoszlop : styles.egyoszlop}
+              style={oszlopok > 1 ? styles.ketoszlop : styles.egyoszlop}
             ></Bejegyzes>
-          
           )}>
           </FlatList>
         </>
       )}
-      
     </SafeAreaView>
     </SafeAreaProvider>
   );
@@ -103,16 +120,40 @@ const styles = StyleSheet.create({
     backgroundColor: szinek.feher,
     alignItems: 'center',
     justifyContent: 'center',
+  },  
+  egyoszlop:{
+    width:'100%'
+  },
+  ketoszlop:{
+    flex:1,
+    width:'48%'
+  },
+  oszlopsor:{
+    gap:tavolsag.kozepes
+  },
+  elvalaszto:{
+    height:1,
+    flex:1,
+    backgroundColor:szinek.elsodleges,
+    alignItems:'center',
+  },
+  lablec:{
+    alignItems:'center'
   },
   lista:{
     flex:1,
-    width:'95%'
-
+    width:'100%',
+  },
+  belsolista:{
+    width:'95%',
+    justifyContent:'center',
+    gap:tavolsag.kozepes
   },
   statisztika: {
     flexDirection: 'row',
     gap: tavolsag.kozepes,
-    width: '80%',
+    width: '100%',
+    justifyContent:'center'
   },
   statdoboz: {
     borderWidth: 1,
@@ -151,7 +192,6 @@ const styles = StyleSheet.create({
   },
   ketoszlopkontener: {
   flexDirection: 'row',
-  flexWrap: 'wrap',
   justifyContent: 'space-between',
   alignItems: 'flex-start',
 },

@@ -37,7 +37,7 @@ export default function Bejegyzes({ cim, hely, leiras, kedvenc, onKedvenc, kep, 
 
 const styles = StyleSheet.create({
   kartya: {
-    padding: tavolsag.nagy,
+    padding: tavolsag.kicsi,
     margin: tavolsag.kicsi,
     borderRadius: tavolsag.kozepes,
     borderWidth: 2,
@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
   },
   gomb: {
     padding: tavolsag.kicsi,
-    width: 100,
+    width: 80,
     alignItems: 'center',
   },
   kepkontener:{
@@ -68,8 +68,8 @@ const styles = StyleSheet.create({
     marginBottom: tavolsag.kicsi,
   },
   kep:{
-    width:'50%',
-    height:160,
+    width:'100%',
+    height: 160,
     borderRadius:tavolsag.kicsi
   },
   csillag:{
